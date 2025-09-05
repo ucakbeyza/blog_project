@@ -34,17 +34,21 @@
                     @foreach($posts as $post)
                         <div class="list-group-item">
                             <div class="d-flex justify-content-between align-items-center">
-                                <div class="post">
-                                    @if($post->image)
-                                        <img src="{{ asset($post->image) }}" alt="{{ $post->title }}" class="img-fluid post-image">
-                                    @endif
-        
+                                <!-- Sol kısım: Görsel + Metin -->
+                                <div class="d-flex align-items-center">
+                                    <img src="{{ $post->image ? asset('storage/' . $post->image) : asset('images/placeholder-150x150.png') }}" 
+                                        alt="Post Image" 
+                                        class="img-thumbnail me-3" 
+                                        style="width: 75px; height: 75px; object-fit: cover;">
+                                    
+                                    <div>
+                                        <h5 class="mb-1">{{ $post->title }}</h5>
+                                        <small class="text-muted">Category: {{ $post->category->name }}</small>
+                                        <p class="mb-0 mt-2">{{ Str::limit($post->content, 100) }}</p>
+                                    </div>
                                 </div>
-                                <div>
-                                    <h5>{{ $post->title }}</h5>
-                                    <small class="text-muted">Category: {{ $post->category->name }}</small>
-                                    <p class="mb-0 mt-2">{{ Str::limit($post->content, 100) }}</p>
-                                </div>
+
+                                <!-- Sağ kısım: Butonlar -->
                                 <div>
                                     <a href="{{ route('posts.edit', $post->id) }}" class="btn btn-sm btn-warning me-2">
                                         Edit

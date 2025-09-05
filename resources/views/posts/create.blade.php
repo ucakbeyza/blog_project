@@ -11,33 +11,35 @@
     <div class="container mt-5">
         <h1 class="mb-4">Create New Post</h1>
         
-        <form action="{{ route('posts.store') }}" method="POST">
+        <form action="{{ route('posts.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             
             <div class="mb-3">
-                <label class="form-label">Post Title</label>
-                <input type="text" class="form-control" name="title" required>
+                <label for="title" class="form-label">Post Title</label>
+                <input type="text" class="form-control" id="title" name="title" required value="{{ old('title') }}">
             </div>
             
             <div class="mb-3">
-                <label class="form-label">Content</label>
-                <textarea class="form-control" name="content" rows="5" required></textarea>
+                <label for="content" class="form-label">Content</label>
+                <textarea class="form-control" id="content" name="content" rows="5" required>{{ old('content') }}</textarea>
             </div>
 
-            <div class="form-group">
-                <label for="image">Blog Görseli</label>
-                <input type="file" class="form-control-file" id="image" name="image">
-                @if(isset($post) && $post->image)
-                <img src="{{ asset($post->image) }}" alt="Current image" class="img-thumbnail mt-2" style="max-height: 200px;">
-                @endif
-</div>
+            <div class="mb-3">
+                <label for="image" class="form-label">Blog Görseli</label>
+                <input type="file" class="form-control" id="image" name="image">
+                @error('image')
+                    <div class="text-danger">{{ $message }}</div>
+                @enderror
+            </div>
             
             <div class="mb-3">
-                <label class="form-label">Category</label>
-                <select class="form-control" name="category_id" required>
+                <label for="category_id" class="form-label">Category</label>
+                <select class="form-control" id="category_id" name="category_id" required>
                     <option value="" disabled selected>Select a category</option>
                     @foreach($categories as $category)
-                        <option value="{{ $category->id }}">{{ $category->name }}</option>
+                        <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
+                            {{ $category->name }}
+                        </option>
                     @endforeach
                 </select>
             </div>

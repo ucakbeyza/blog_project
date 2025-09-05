@@ -38,24 +38,17 @@ public function store(Request $request)
         'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048' 
     ]);
 
-    $postData = [
-            'title' => $validated['title'],
-            'content' => $validated['content'], 
-            'category_id' => $validated['category_id']
-    ];
+    $postData = $validated;
 
     if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('public/blog_images');
-            $postData['image'] = str_replace('public/', '', $imagePath);
-    } 
-    else {
-            
+        $imagePath = $request->file('image')->store('blog_images', 'public'); // 'public' diskini kullan
+        $postData['image'] = $imagePath; // Tam yolu kaydet
+    } else {
         $postData['image'] = 'image/placeholder/default-post.jpg'; 
     }
 
-        Post::create($postData);
-
-        return redirect()->route('posts.index')->with('success', 'Post created');
+    Post::create($postData);
+    return redirect()->route('posts.index')->with('success', 'Post created');
 }
 
     /**
@@ -63,7 +56,10 @@ public function store(Request $request)
      */
     public function show(Post $post)
     {
-        return view("article", compact("post"));
+        return view("article", [
+        "post" => $post,
+        "imageUrl" => $post->image ? Storage::url($post->image) : asset('image/placeholder/default-post.jpg')
+    ]);
     }
 
     /**
